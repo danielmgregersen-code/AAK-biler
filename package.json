@@ -1,0 +1,14 @@
+{
+  "name": "aak-biler",
+  "version": "1.0.0",
+  "description": "Webapp til bilansvarlige: registrering af vask, tjek og service – med overblik for centrale medarbejdere.",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.5" },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning server/server.js",
+    "demo": "node --disable-warning=ExperimentalWarning server/demo.js",
+    "import": "node --disable-warning=ExperimentalWarning server/import.js",
+    "test": "node --disable-warning=ExperimentalWarning --test test/api.test.js"
+  }
+}
