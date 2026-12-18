@@ -87,6 +87,20 @@ function openDialog(content, onSave, { saveLabel = 'Gem', danger } = {}) {
   return form;
 }
 
+/** Spørger brugeren i en dialog i siden (browserens confirm() virker ikke alle steder). */
+function bekraeft(tekst, knap = 'Ja') {
+  return new Promise((resolve) => {
+    let svar = false;
+    openDialog(html`<h2>${tekst}</h2>`, () => { svar = true; }, { saveLabel: knap });
+    $('#dialog').addEventListener('close', () => resolve(svar), { once: true });
+  });
+}
+
+const store = {
+  get: (k) => { try { return localStorage.getItem(k); } catch { return null; } },
+  set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* ingen lagring */ } },
+};
+
 const options = (list, selected, { empty = '— vælg —' } = {}) =>
   html`${empty !== null ? html`<option value="">${empty}</option>` : ''}${list.map((o) => {
     const v = typeof o === 'string' ? o : o.value;
@@ -153,9 +167,14 @@ async function viewLogin() {
   setNav();
   $('#topbar').hidden = true;
   const navne = await api('/login-navne');
-  const sidst = localStorage.getItem('sidsteBruger');
+  const sidst = store.get('sidsteBruger');
   render(html`<div class="login">
     <div class="logo"><img src="icon.svg" alt=""><div><h1>Biler</h1><div class="muted">Vask, tjek og service</div></div></div>
+    ${window.DEMO ? html`<div class="card demo-card"><h3>Prøv demoen</h3>
+      <p class="small">Alle biler og personer er opdigtede. Det, du gør, gemmes kun i din browser og nulstilles, når siden genindlæses.</p>
+      <div class="stack"><button type="button" class="btn big" data-demo="Anna Demo|1234">Prøv som bilansvarlig <span class="muted small">Anna Demo · PIN 1234</span></button>
+      <button type="button" class="btn big" data-demo="Administrator|0000">Prøv som central medarbejder <span class="muted small">Administrator · PIN 0000</span></button></div></div>
+      <h3 style="margin:1.5rem 0 .5rem">Eller log ind selv</h3>` : ''}
     <form class="card" id="loginForm">
       <label class="field"><span>Hvem er du?</span>
         <select name="user_id" required>${options(navne.map((n) => ({ value: n.id, label: n.name })), sidst, { empty: '— vælg dit navn —' })}</select>
@@ -167,13 +186,20 @@ async function viewLogin() {
     </form>
     <p class="small muted" style="margin-top:1rem">Har du glemt din PIN-kode, så kontakt en administrator.</p>
   </div>`);
+  $$('[data-demo]').forEach((b) => (b.onclick = () => {
+    const [navn, pin] = b.dataset.demo.split('|');
+    const f = $('#loginForm');
+    f.user_id.value = navne.find((n) => n.name === navn).id;
+    f.pin.value = pin;
+    f.requestSubmit();
+  }));
   const f = $('#loginForm');
   if (sidst) $('[name=pin]', f).focus();
   f.onsubmit = async (e) => {
     e.preventDefault();
     try {
       state.user = await api('/login', { method: 'POST', body: { user_id: Number(f.user_id.value), pin: f.pin.value } });
-      localStorage.setItem('sidsteBruger', f.user_id.value);
+      store.set('sidsteBruger', f.user_id.value);
       go(state.user.role === 'admin' ? '#/admin' : '#/');
     } catch (err) { toast(err.message, true); f.pin.value = ''; f.pin.focus(); }
   };
@@ -314,7 +340,7 @@ async function viewBil(id) {
   `);
   $('#retBtn').onclick = () => (isAdmin ? editCarDialog(c, () => viewBil(id)) : retOplysningerDialog(c, () => viewBil(id)));
   $$('[data-slet]').forEach((b) => (b.onclick = async () => {
-    if (!confirm('Vil du slette denne registrering?')) return;
+    if (!(await bekraeft('Vil du slette denne registrering?', 'Slet'))) return;
     try { await api('/vask/' + b.dataset.slet, { method: 'DELETE', body: {} }); toast('Registreringen er slettet'); viewBil(id); }
     catch (e) { toast(e.message, true); }
   }));
@@ -961,6 +987,13 @@ async function adminIndstillinger() {
       toast('Indstillingerne er gemt');
     } catch (err) { toast(err.message, true); }
   };
+}
+
+if (window.DEMO) {
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[href^="/api/"]');
+    if (a) { e.preventDefault(); toast('I demoen kan der ikke hentes filer. I den rigtige app downloades en fil, som kan åbnes i Excel.'); }
+  }, true);
 }
 
 route();

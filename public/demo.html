@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f4c81">
+  <title>Biler – demo</title>
+  <meta name="claude:search" content="Klikbar demo af en webapp til bilansvarlige: man vælger en bil, registrerer vask og km og svarer trin for trin på tjek af udstyr, skader, dæk og service. Centrale medarbejdere ser et overblik og en tabel over alle biler, ligesom et masterark i Excel. Alle data er opdigtede.">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <header class="topbar" id="topbar" hidden>
+    <a href="#/" class="brand"><img src="icon.svg" alt="" width="28" height="28"> <span>Biler</span></a>
+    <nav id="nav"></nav>
+    <button class="linkbtn" id="menuBtn" aria-haspopup="true">Menu</button>
+    <div class="menu" id="menu" hidden></div>
+  </header>
+  <main id="app" aria-live="polite"></main>
+  <div id="toast" role="status" hidden></div>
+  <dialog id="dialog"><form method="dialog" id="dialogForm"></form></dialog>
+  <script src="demo-api.js" type="module"></script>
+  <script src="app.js" type="module"></script>
+</body>
+</html>

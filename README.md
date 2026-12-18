@@ -32,6 +32,8 @@ npm start
 
 Demodata er opdigtede. Log ind som *Anna Demo* (PIN `1234`) eller *Administrator* (PIN `0000`).
 
+Der findes også en demo, der kører helt i browseren uden server: `public/demo.html`. Den bruger `public/demo-api.js`, som efterligner API'et med opdigtede data i hukommelsen (de nulstilles ved genindlæsning). Status- og demologikken deles med serveren via `public/shared/`.
+
 ## Indlæs de rigtige data fra Excel
 
 Masterarket konverteres til JSON med et lille Python-script og indlæses derefter:

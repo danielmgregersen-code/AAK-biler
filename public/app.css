@@ -116,6 +116,9 @@ input.huge { font-size: 2rem; font-weight: 700; text-align: center; letter-spaci
 .login .logo { display: flex; align-items: center; gap: .75rem; margin-bottom: 1.5rem; }
 .login .logo img { width: 52px; height: 52px; }
 
+.demo-card { margin-top: 1rem; border: 2px dashed #9cc3e6; background: #f6faff; }
+.demo-card .btn { flex-direction: column; gap: 0; }
+
 /* ---------- Mine biler ---------- */
 .progress { height: 12px; background: #e6ebf1; border-radius: 999px; overflow: hidden; }
 .progress > div { height: 100%; background: var(--ok); border-radius: 999px; transition: width .3s; }
